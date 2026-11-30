@@ -4,8 +4,10 @@ import { useState } from "react";
 import styles from "./page.module.css";
 
 type HealthResponse = {
-  status: "ok";
+  status: "ok" | "degradado";
   service: string;
+  banco: "ok" | "indisponivel";
+  autenticacao: "configurada" | "nao_configurada";
   timestamp: string;
 };
 
@@ -17,8 +19,10 @@ function isHealthResponse(value: unknown): value is HealthResponse {
   const response = value as Record<string, unknown>;
 
   return (
-    response.status === "ok" &&
+    (response.status === "ok" || response.status === "degradado") &&
     typeof response.service === "string" &&
+    typeof response.banco === "string" &&
+    typeof response.autenticacao === "string" &&
     typeof response.timestamp === "string"
   );
 }
@@ -36,14 +40,10 @@ export default function TesteConexaoPage() {
     try {
       const response = await fetch("/api/health", { cache: "no-store" });
 
-      if (!response.ok) {
-        throw new Error(`O servidor respondeu com HTTP ${response.status}.`);
-      }
-
-      const payload: unknown = await response.json();
+      const payload: unknown = await response.json().catch(() => null);
 
       if (!isHealthResponse(payload)) {
-        throw new Error("O servidor retornou uma resposta inesperada.");
+        throw new Error(`O servidor respondeu com HTTP ${response.status}.`);
       }
 
       setResult(payload);
@@ -64,8 +64,8 @@ export default function TesteConexaoPage() {
         <p className={styles.eyebrow}>Diagnóstico</p>
         <h1 id="page-title">Teste de conexão</h1>
         <p>
-          Esta verificação envia uma requisição do navegador para o servidor do
-          Portal do Mesário.
+          Esta verificação consulta o servidor do Portal do Mesário, o banco de
+          dados e a configuração da autenticação.
         </p>
 
         <button
@@ -78,9 +78,27 @@ export default function TesteConexaoPage() {
         </button>
 
         {result && (
-          <div className={styles.success} role="status" aria-live="polite">
-            <strong>Conexão estabelecida.</strong>
+          <div
+            className={result.status === "ok" ? styles.success : styles.error}
+            role="status"
+            aria-live="polite"
+          >
+            <strong>
+              {result.status === "ok"
+                ? "Servidor, banco e autenticação funcionando."
+                : "Servidor respondeu, mas há um problema."}
+            </strong>
             <span>Servidor: {result.service}</span>
+            <span>
+              Banco de dados:{" "}
+              {result.banco === "ok" ? "respondendo" : "indisponível"}
+            </span>
+            <span>
+              Autenticação (JWT):{" "}
+              {result.autenticacao === "configurada"
+                ? "configurada"
+                : "não configurada"}
+            </span>
             <span>
               Resposta recebida em{" "}
               {new Date(result.timestamp).toLocaleString("pt-BR")}
