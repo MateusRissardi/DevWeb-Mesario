@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 
 import styles from "./Field.module.css";
 
@@ -18,6 +18,8 @@ export function TextField({
   erro,
   ...input
 }: Readonly<TextFieldProps>) {
+  const [visivel, setVisivel] = useState(false);
+  const ehSenha = input.type === "password";
   const dicaId = `${id}-dica`;
   const erroId = `${id}-erro`;
   const descricao =
@@ -35,14 +37,32 @@ export function TextField({
         )}
       </label>
 
-      <input
-        {...input}
-        id={id}
-        className={`${styles.input} ${erro ? styles.inputInvalid : ""}`}
-        aria-required={obrigatorio || undefined}
-        aria-invalid={erro ? true : undefined}
-        aria-describedby={descricao}
-      />
+      <div className={styles.inputWrap}>
+        <input
+          {...input}
+          id={id}
+          type={ehSenha && visivel ? "text" : input.type}
+          className={`${styles.input} ${erro ? styles.inputInvalid : ""} ${ehSenha ? styles.inputSenha : ""}`}
+          aria-required={obrigatorio || undefined}
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={descricao}
+        />
+        {ehSenha && (
+          <button
+            type="button"
+            className={styles.olho}
+            aria-label={visivel ? "Ocultar senha" : "Mostrar senha"}
+            aria-pressed={visivel}
+            onClick={() => setVisivel((v) => !v)}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+              <circle cx="12" cy="12" r="3" />
+              {visivel && <path d="M3 3l18 18" />}
+            </svg>
+          </button>
+        )}
+      </div>
 
       {dica && (
         <p className={styles.hint} id={dicaId}>

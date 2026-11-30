@@ -13,7 +13,9 @@ const FALHA_REDE: ErroApi = {
 
 /** Destino depois de entrar, conforme o papel. */
 export function destinoDoPapel(usuario: UsuarioLogado): string {
-  return usuario.papel === "mesario" ? "/meus-dados" : "/cartorio";
+  if (usuario.papel !== "mesario") return "/cartorio";
+  // Conta nova, ainda sem cadastro de voluntário: segue para o cadastro.
+  return usuario.mesario_id === null ? "/cadastro/dados" : "/meus-dados";
 }
 
 /** Carrega o cadastro ligado à conta e prepara a sessão das telas do cidadão. */
@@ -56,7 +58,7 @@ export async function entrar(
     };
     salvarAutenticacao(corpo.token, corpo.expira_em, corpo.usuario);
 
-    if (corpo.usuario.papel === "mesario") {
+    if (corpo.usuario.papel === "mesario" && corpo.usuario.mesario_id !== null) {
       const carregou = await carregarCadastro(corpo.usuario);
       if (!carregou) {
         return {
@@ -76,11 +78,55 @@ export async function entrar(
   }
 }
 
+export async function solicitarRedefinicao(
+  email: string,
+): Promise<Resultado<string>> {
+  try {
+    const resposta = await fetch("/api/senha/esqueci", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    if (!resposta.ok) {
+      return {
+        ok: false,
+        erro: await lerErro(resposta, "Não foi possível enviar o pedido."),
+      };
+    }
+    const corpo = (await resposta.json()) as { mensagem: string };
+    return { ok: true, dados: corpo.mensagem };
+  } catch {
+    return { ok: false, erro: FALHA_REDE };
+  }
+}
+
+export async function redefinirSenha(
+  token: string,
+  senha: string,
+): Promise<Resultado<null>> {
+  try {
+    const resposta = await fetch("/api/senha/redefinir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, senha }),
+    });
+    if (!resposta.ok) {
+      return {
+        ok: false,
+        erro: await lerErro(resposta, "Não foi possível redefinir a senha."),
+      };
+    }
+    return { ok: true, dados: null };
+  } catch {
+    return { ok: false, erro: FALHA_REDE };
+  }
+}
+
 export async function criarConta(dados: {
   email: string;
   senha: string;
-  cpf: string;
-  titulo_eleitor: string;
+  cpf?: string;
+  titulo_eleitor?: string;
 }): Promise<Resultado<null>> {
   try {
     const resposta = await fetch("/api/usuarios", {
