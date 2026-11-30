@@ -182,12 +182,27 @@ export async function atualizarLocal(
   return resultado.rowCount ? buscarLocalPorId(id) : null;
 }
 
+/**
+ * Exclui o local junto das suas seções, numa única transação. Se alguma seção
+ * ainda tiver alguém alocado, a chave estrangeira recusa (23503) e nada é apagado.
+ */
 export async function excluirLocal(id: number): Promise<boolean> {
-  const resultado = await pool.query(
-    "DELETE FROM public.locais_votacao WHERE id = $1 RETURNING id",
-    [id],
-  );
-  return (resultado.rowCount ?? 0) > 0;
+  const cliente = await pool.connect();
+  try {
+    await cliente.query("BEGIN");
+    await cliente.query("DELETE FROM public.secoes WHERE local_id = $1", [id]);
+    const resultado = await cliente.query(
+      "DELETE FROM public.locais_votacao WHERE id = $1 RETURNING id",
+      [id],
+    );
+    await cliente.query("COMMIT");
+    return (resultado.rowCount ?? 0) > 0;
+  } catch (erro) {
+    await cliente.query("ROLLBACK");
+    throw erro;
+  } finally {
+    cliente.release();
+  }
 }
 
 export async function listarSecoesPorLocal(

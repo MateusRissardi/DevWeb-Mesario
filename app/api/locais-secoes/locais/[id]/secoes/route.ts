@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { codigoPg } from "@/lib/server/cartorio/rota";
 import { autorizar } from "@/lib/server/auth/guard";
 import {
   buscarLocalPorId,
@@ -57,6 +58,9 @@ export async function POST(request: Request, contexto: Contexto) {
     const secao = await inserirSecao(id.data, entrada.data.numero_secao);
     return NextResponse.json({ data: secao }, { status: 201 });
   } catch (erro) {
+    if (codigoPg(erro) === "23505") {
+      return respostaErro(409, "Já existe uma seção com esse número neste local");
+    }
     registrarErro("criar-secao", erro);
     return respostaErro(500, "Erro interno");
   }

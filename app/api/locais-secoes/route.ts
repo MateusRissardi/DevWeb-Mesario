@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { codigoPg } from "@/lib/server/cartorio/rota";
 import { autorizar } from "@/lib/server/auth/guard";
 import {
   inserirLocal,
@@ -43,6 +44,9 @@ export async function POST(request: Request) {
     const local = await inserirLocal(entrada.data);
     return NextResponse.json({ data: local }, { status: 201 });
   } catch (erro) {
+    if (codigoPg(erro) === "23505") {
+      return respostaErro(409, "Já existe um local com esse nome nessa zona");
+    }
     registrarErro("criar-local-votacao", erro);
     return respostaErro(500, "Erro interno");
   }

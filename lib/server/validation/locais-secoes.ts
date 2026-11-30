@@ -7,13 +7,13 @@ const texto = (rotulo: string, limite: number) =>
     .min(1, `Informe ${rotulo}`)
     .max(limite, `${rotulo} deve ter no máximo ${limite} caracteres`);
 
+// Bairro é opcional: ausente, vazio ou null viram null.
 const bairro = z
   .union([
     z.string().trim().max(100, "Bairro deve ter no máximo 100 caracteres"),
-    z.literal(""),
     z.null(),
-    z.undefined(),
   ])
+  .nullish()
   .transform((valor) => (typeof valor === "string" && valor ? valor : null));
 
 const uf = z
