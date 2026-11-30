@@ -6,6 +6,8 @@ import bcrypt from "bcryptjs";
 import pg from "pg";
 
 const { DATABASE_URL, ADMIN_EMAIL, ADMIN_SENHA } = process.env;
+const certificadoCa = process.env.DATABASE_CA_CERT;
+let connectionString = DATABASE_URL;
 
 function falhar(mensagem) {
   console.error(mensagem);
@@ -15,6 +17,20 @@ function falhar(mensagem) {
 if (!DATABASE_URL || !ADMIN_EMAIL || !ADMIN_SENHA) {
   falhar("Defina DATABASE_URL, ADMIN_EMAIL e ADMIN_SENHA no ambiente.");
 }
+
+const url = new URL(connectionString);
+for (const parametro of [
+  "ssl",
+  "sslmode",
+  "sslcert",
+  "sslkey",
+  "sslrootcert",
+  "sslnegotiation",
+  "uselibpqcompat",
+]) {
+  url.searchParams.delete(parametro);
+}
+connectionString = url.toString();
 
 const email = ADMIN_EMAIL.trim().toLowerCase();
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
@@ -34,8 +50,11 @@ if (
 }
 
 const pool = new pg.Pool({
-  connectionString: DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  connectionString,
+  ssl: {
+    rejectUnauthorized: true,
+    ...(certificadoCa ? { ca: certificadoCa } : {}),
+  },
 });
 
 try {
