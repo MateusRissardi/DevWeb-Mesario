@@ -16,11 +16,17 @@ const ROTULO_PAPEL = {
 
 const ZONA_ATUAL = "Eleições Gerais 2026 · 14ª Zona Eleitoral";
 
+/** Primeiro nome para a saudação: usa o trecho do e-mail antes de . _ - ou +. */
+function primeiroNome(email: string): string {
+  const parte = email.split("@")[0]?.split(/[._\-+]/)[0] ?? "";
+  return parte ? parte.charAt(0).toUpperCase() + parte.slice(1).toLowerCase() : "";
+}
+
 export default function AppHeader() {
   const { isOpen, toggle } = useSidebar();
   const router = useRouter();
   const auth = useAutenticacao();
-  const userName = auth?.usuario.email ?? "";
+  const userName = primeiroNome(auth?.usuario.email ?? "");
   const userRole = auth ? ROTULO_PAPEL[auth.usuario.papel] : "";
 
   function sair() {
@@ -33,13 +39,6 @@ export default function AppHeader() {
       <div className={styles.topBar}>
         <AccessibilityBar />
 
-        <button
-          className={styles.infoButton}
-          type="button"
-          aria-label="Informações do sistema"
-        >
-          <i className="fas fa-info-circle" aria-hidden="true" />
-        </button>
       </div>
 
       <div className={styles.mainBar}>

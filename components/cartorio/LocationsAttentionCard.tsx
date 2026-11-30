@@ -1,3 +1,9 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+
+import { useAutenticacao } from "@/lib/api/auth";
+
 import StatusBadge, {
     StatusBadgeType,
 } from "./StatusBadge";
@@ -19,6 +25,8 @@ interface LocationsAttentionCardProps {
 export default function LocationsAttentionCard({
     rows,
 }: Readonly<LocationsAttentionCardProps>) {
+    const router = useRouter();
+    const auth = useAutenticacao();
     const titleId = "locations-attention-title";
 
     return (
@@ -81,6 +89,11 @@ export default function LocationsAttentionCard({
                     </thead>
 
                     <tbody>
+                        {rows.length === 0 && (
+                            <tr>
+                                <td colSpan={4}>Nenhum local com vagas abertas.</td>
+                            </tr>
+                        )}
                         {rows.map((location) => (
                             <tr key={location.id}>
                                 <td className={styles.locationName}>
@@ -107,14 +120,17 @@ export default function LocationsAttentionCard({
                 </table>
             </div>
 
-            <footer className={styles.footer}>
-                <button
-                    className={`br-button primary small ${styles.viewAllButton}`}
-                    type="button"
-                >
-                    Ver todos os locais
-                </button>
-            </footer>
+            {auth?.usuario.papel === "administrador" && (
+                <footer className={styles.footer}>
+                    <button
+                        className={`br-button primary small ${styles.viewAllButton}`}
+                        type="button"
+                        onClick={() => router.push("/cartorio/locais-secoes")}
+                    >
+                        Ver todos os locais
+                    </button>
+                </footer>
+            )}
         </section>
     );
 }

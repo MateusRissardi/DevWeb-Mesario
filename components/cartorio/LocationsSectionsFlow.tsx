@@ -98,7 +98,7 @@ export default function LocationsSectionsFlow() {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [busca, setBusca] = useState("");
+  const [busca] = useState("");
   const [localSelecionadoId, setLocalSelecionadoId] = useState<number | null>(
     null,
   );
@@ -649,16 +649,6 @@ export default function LocationsSectionsFlow() {
               </div>
             </form>
           )}
-          <label className={styles.searchField} htmlFor="buscar-locais">
-            <span>Buscar locais</span>
-            <input
-              id="buscar-locais"
-              type="search"
-              value={busca}
-              onChange={(event) => setBusca(event.currentTarget.value)}
-              placeholder="Nome, endereço, município ou zona"
-            />
-          </label>
           {erro && <p className={styles.error} role="alert">{erro}</p>}
           {aviso && <p className={styles.success} role="status">{aviso}</p>}
           {carregando ? (

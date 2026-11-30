@@ -108,3 +108,13 @@
         width: 100%;
     }
 }
+/* Ícone de alerta (pré-seleção bloqueada) em vermelho. */
+.alertaBloqueio {
+  color: #e52207;
+  --button-color: #e52207;
+  --interactive: #e52207;
+}
+
+.alertaBloqueio::part(button) {
+  color: #e52207;
+}
