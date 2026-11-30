@@ -73,28 +73,32 @@
   background: #edf4ff;
 }
 
-.textButton,
-.dangerButton {
-  padding: 0.35rem 0.4rem;
-  color: #1351b4;
-  background: transparent;
-  font-size: 0.8125rem;
-  font-weight: 600;
+.iconButton {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
 }
 
-.dangerButton {
+.iconButton::part(button) {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--color-primary-default, #1351b4);
+}
+
+.dangerIconButton::part(button) {
   color: #b50909;
-}
-
-.textButton:hover:not(:disabled),
-.dangerButton:hover:not(:disabled) {
-  text-decoration: underline;
 }
 
 .primaryButton:disabled,
 .secondaryButton:disabled,
-.textButton:disabled,
-.dangerButton:disabled {
+.iconButton:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }

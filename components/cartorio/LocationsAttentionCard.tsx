@@ -39,33 +39,37 @@ export default function LocationsAttentionCard({
                     Locais que precisam de atenção
                 </h2>
 
-                <div className={styles.actions}>
-                    <button
-                        className={`br-button circle small ${styles.iconButton}`}
-                        type="button"
-                        aria-label="Pesquisar locais"
-                    >
-                        <img
-                            className={styles.icon}
-                            src="/assets/icons/search.svg"
-                            alt=""
-                            aria-hidden="true"
-                        />
-                    </button>
+                {auth?.usuario.papel === "administrador" && (
+                    <div className={styles.actions}>
+                        <button
+                            className={`br-button circle small ${styles.iconButton}`}
+                            type="button"
+                            aria-label="Pesquisar locais"
+                            onClick={() => router.push("/cartorio/locais-secoes#busca-locais")}
+                        >
+                            <img
+                                className={styles.icon}
+                                src="/assets/icons/search.svg"
+                                alt=""
+                                aria-hidden="true"
+                            />
+                        </button>
 
-                    <button
-                        className={`br-button circle small ${styles.iconButton}`}
-                        type="button"
-                        aria-label="Mais opções"
-                    >
-                        <img
-                            className={styles.icon}
-                            src="/assets/icons/footer/more.svg"
-                            alt=""
-                            aria-hidden="true"
-                        />
-                    </button>
-                </div>
+                        <button
+                            className={`br-button circle small ${styles.iconButton}`}
+                            type="button"
+                            aria-label="Gerenciar locais e seções"
+                            onClick={() => router.push("/cartorio/locais-secoes")}
+                        >
+                            <img
+                                className={styles.icon}
+                                src="/assets/icons/footer/more.svg"
+                                alt=""
+                                aria-hidden="true"
+                            />
+                        </button>
+                    </div>
+                )}
             </header>
 
             <div className={styles.tableViewport}>

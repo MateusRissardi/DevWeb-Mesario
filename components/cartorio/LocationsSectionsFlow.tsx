@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { BrButton } from "@govbr-ds/webcomponents-react";
+import { BrButton, BrIcon } from "@govbr-ds/webcomponents-react";
 
 import { apiFetch, lerErro } from "@/lib/api/client";
 
@@ -98,7 +98,7 @@ export default function LocationsSectionsFlow() {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [busca] = useState("");
+  const [busca, setBusca] = useState("");
   const [localSelecionadoId, setLocalSelecionadoId] = useState<number | null>(
     null,
   );
@@ -363,33 +363,42 @@ export default function LocationsSectionsFlow() {
     {
       key: "acoes",
       label: "Ações",
-      columnWidth: "250px",
+      columnWidth: "140px",
       render: (local) => (
         <div className={styles.rowActions}>
-          <button
-            className={styles.textButton}
+          <BrButton
+            className={styles.iconButton}
+            emphasis="tertiary"
+            shape="circle"
             type="button"
             disabled={salvando}
+            aria-label={`Gerenciar seções de ${local.nome}`}
             onClick={() => setLocalSelecionadoId(local.id)}
           >
-            Gerenciar seções
-          </button>
-          <button
-            className={styles.textButton}
+            <BrIcon iconName="fa6-solid:eye" source="auto" width="16" height="16" aria-hidden="true" />
+          </BrButton>
+          <BrButton
+            className={styles.iconButton}
+            emphasis="tertiary"
+            shape="circle"
             type="button"
             disabled={salvando}
+            aria-label={`Editar local ${local.nome}`}
             onClick={() => abrirEdicaoLocal(local)}
           >
-            Editar
-          </button>
-          <button
-            className={styles.dangerButton}
+            <BrIcon iconName="fa6-solid:pen" source="auto" width="16" height="16" aria-hidden="true" />
+          </BrButton>
+          <BrButton
+            className={`${styles.iconButton} ${styles.dangerIconButton}`}
+            emphasis="tertiary"
+            shape="circle"
             type="button"
             disabled={salvando}
+            aria-label={`Excluir local ${local.nome}`}
             onClick={() => void removerLocal(local)}
           >
-            Excluir
-          </button>
+            <BrIcon iconName="fa6-solid:trash" source="auto" width="16" height="16" aria-hidden="true" />
+          </BrButton>
         </div>
       ),
     },
@@ -405,25 +414,31 @@ export default function LocationsSectionsFlow() {
     {
       key: "acoes",
       label: "Ações",
-      columnWidth: "180px",
+      columnWidth: "100px",
       render: (secao) => (
         <div className={styles.rowActions}>
-          <button
-            className={styles.textButton}
+          <BrButton
+            className={styles.iconButton}
+            emphasis="tertiary"
+            shape="circle"
             type="button"
             disabled={salvando}
+            aria-label={`Editar seção ${secao.numero_secao}`}
             onClick={() => abrirEdicaoSecao(secao)}
           >
-            Editar
-          </button>
-          <button
-            className={styles.dangerButton}
+            <BrIcon iconName="fa6-solid:pen" source="auto" width="16" height="16" aria-hidden="true" />
+          </BrButton>
+          <BrButton
+            className={`${styles.iconButton} ${styles.dangerIconButton}`}
+            emphasis="tertiary"
+            shape="circle"
             type="button"
             disabled={salvando}
+            aria-label={`Excluir seção ${secao.numero_secao}`}
             onClick={() => void removerSecao(secao)}
           >
-            Excluir
-          </button>
+            <BrIcon iconName="fa6-solid:trash" source="auto" width="16" height="16" aria-hidden="true" />
+          </BrButton>
         </div>
       ),
     },
@@ -564,6 +579,16 @@ export default function LocationsSectionsFlow() {
               <span>{new Set(locais.map((local) => local.cidade)).size}</span>
             </div>
           </section>
+          <label className={styles.searchField} htmlFor="busca-locais">
+            <span>Pesquisar locais</span>
+            <input
+              id="busca-locais"
+              type="search"
+              value={busca}
+              onChange={(event) => setBusca(event.currentTarget.value)}
+              placeholder="Nome, endereço, município ou zona"
+            />
+          </label>
           {formularioLocalAberto && (
             <form className={styles.formPanel} onSubmit={salvarLocal}>
               <h3>
