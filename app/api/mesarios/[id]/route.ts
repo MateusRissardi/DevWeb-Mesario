@@ -49,7 +49,7 @@ export async function GET(request: Request, contexto: Contexto) {
 }
 
 // Atualiza contato e interesse. O dono (mesário) ou o cartório.
-// O mesário só pode retirar o interesse; reativar fica com o cartório.
+// O mesário pode retirar o interesse e declará-lo de novo.
 export async function PUT(request: Request, contexto: Contexto) {
   try {
     const id = await lerId(contexto);
@@ -72,11 +72,20 @@ export async function PUT(request: Request, contexto: Contexto) {
       });
     }
 
-    if (!ehEquipe(acesso.usuario) && entrada.data.status_interesse === true) {
-      return respostaErro(403, "Para reativar o interesse, procure o cartório");
+    const equipe = ehEquipe(acesso.usuario);
+    if (
+      !equipe &&
+      (entrada.data.data_nascimento !== undefined ||
+        entrada.data.municipio !== undefined)
+    ) {
+      return respostaErro(403, "Só o cartório altera data de nascimento e município");
     }
 
-    const mesario = await atualizarMesario(id.data, entrada.data);
+    const mesario = await atualizarMesario(
+      id.data,
+      entrada.data,
+      equipe ? acesso.usuario.id : null,
+    );
     return mesario
       ? NextResponse.json({ data: mesario })
       : respostaErro(404, "Mesário não encontrado");

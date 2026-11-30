@@ -62,8 +62,16 @@ export async function GET(request: Request) {
   }
 }
 
-// Manifestação de interesse. Pública, como o cadastro do cidadão sempre foi.
+// Cadastro de mesário. Exige login:
+// - conta de mesário sem cadastro: o cadastro é criado e a conta é ligada a ele;
+// - conta de mesário que já tem cadastro: 409;
+// - cartório e administrador: registram a manifestação de outra pessoa, sem criar conta.
 export async function POST(request: Request) {
+  const acesso = await autorizar(request);
+  if (!acesso.ok) {
+    return acesso.resposta;
+  }
+
   const entrada = criarMesarioSchema.safeParse(await lerJson(request));
   if (!entrada.success) {
     return respostaErro(400, "Dados inválidos", {
@@ -72,7 +80,22 @@ export async function POST(request: Request) {
   }
 
   try {
-    const mesario = await inserirMesario(entrada.data);
+    const contaDeMesario =
+      acesso.usuario.papel === "mesario" ? acesso.usuario : null;
+    if (contaDeMesario?.mesario_id != null) {
+      return respostaErro(409, "Sua conta já está ligada a um cadastro");
+    }
+
+    const mesario = await inserirMesario(
+      entrada.data,
+      contaDeMesario?.id ?? null,
+      contaDeMesario
+        ? { origem: "portal", autorId: contaDeMesario.id }
+        : { origem: "presencial", autorId: acesso.usuario.id },
+    );
+    if (!mesario) {
+      return respostaErro(409, "Sua conta já está ligada a um cadastro");
+    }
     return NextResponse.json({ data: mesario }, { status: 201 });
   } catch (erro) {
     const { code, constraint } = erro as { code?: string; constraint?: string };
